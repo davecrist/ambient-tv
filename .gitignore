@@ -1,0 +1,6 @@
+.DS_Store
+backup2024-12-23/
+tempfilesort.txt
+venv/
+__pycache__/
+config.json

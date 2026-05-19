@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Art Show Manager</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #1a1a2e;
+            color: #e0e0e0;
+            margin: 0;
+            padding: 16px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        h1 { color: #fff; margin-bottom: 4px; }
+        h2 { color: #ccc; margin-top: 32px; border-bottom: 1px solid #333; padding-bottom: 8px; }
+        .subtitle { color: #888; font-size: 14px; margin-bottom: 24px; }
+
+        /* Sections */
+        section {
+            background: #16213e;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        /* Buttons */
+        button, .btn {
+            background: #0f3460;
+            color: #e0e0e0;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.2s;
+        }
+        button:hover, .btn:hover { background: #1a5276; }
+        .btn-danger { background: #6b1a1a; }
+        .btn-danger:hover { background: #922; }
+        .btn-save { background: #1b5e20; }
+        .btn-save:hover { background: #2e7d32; }
+
+        /* Inputs */
+        input[type="text"], input[type="datetime-local"] {
+            background: #0d1b3e;
+            border: 1px solid #333;
+            color: #e0e0e0;
+            padding: 10px 14px;
+            border-radius: 8px;
+            width: 100%;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+        input:focus { outline: none; border-color: #1a5276; }
+
+        /* Image grid */
+        .image-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 10px;
+            margin-top: 12px;
+        }
+        .image-card {
+            position: relative;
+            border-radius: 8px;
+            overflow: hidden;
+            aspect-ratio: 1;
+            background: #0d1b3e;
+        }
+        .image-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .image-card .delete-btn {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            background: rgba(150, 0, 0, 0.85);
+            color: #fff;
+            border: none;
+            border-radius: 50%;
+            width: 26px;
+            height: 26px;
+            font-size: 14px;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+        .image-card:hover .delete-btn { display: flex; }
+
+        /* City list */
+        .city-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        .city-row input { margin-bottom: 0; flex: 1; }
+
+        /* Upload area */
+        .upload-area {
+            border: 2px dashed #333;
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color 0.2s;
+            margin-bottom: 12px;
+        }
+        .upload-area:hover, .upload-area.dragover { border-color: #1a5276; }
+        .upload-area input[type="file"] { display: none; }
+
+        /* Status messages */
+        .status {
+            padding: 10px 14px;
+            border-radius: 8px;
+            margin-top: 12px;
+            font-size: 14px;
+            display: none;
+        }
+        .status.success { display: block; background: #1b5e20; }
+        .status.error { display: block; background: #6b1a1a; }
+
+        .count { color: #888; font-size: 13px; margin-top: 8px; }
+
+        /* Toggle rows */
+        .toggle-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            background: #0d1b3e;
+            cursor: pointer;
+            font-size: 15px;
+        }
+        .toggle-row:hover { background: #12244a; }
+        .toggle-row input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            accent-color: #1a5276;
+            cursor: pointer;
+        }
+
+        /* Lightbox */
+        .lightbox {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.92);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            padding: 20px;
+        }
+        .lightbox.active { display: flex; }
+        .lightbox img {
+            max-width: 90vw;
+            max-height: 75vh;
+            object-fit: contain;
+            border-radius: 8px;
+            user-select: none;
+            -webkit-user-drag: none;
+        }
+        .lightbox .close-btn {
+            position: absolute;
+            top: 16px;
+            right: 20px;
+            background: none;
+            border: none;
+            color: #fff;
+            font-size: 36px;
+            cursor: pointer;
+            z-index: 1010;
+        }
+        .lightbox .nav-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255,255,255,0.1);
+            border: none;
+            color: #fff;
+            font-size: 32px;
+            padding: 16px 12px;
+            cursor: pointer;
+            border-radius: 8px;
+            z-index: 1010;
+            user-select: none;
+        }
+        .lightbox .nav-btn:hover { background: rgba(255,255,255,0.2); }
+        .lightbox .nav-prev { left: 12px; }
+        .lightbox .nav-next { right: 12px; }
+        .lightbox .info-bar {
+            position: absolute;
+            bottom: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+        .lightbox .file-info {
+            color: #888;
+            font-size: 13px;
+            text-align: center;
+        }
+        .lightbox .lb-delete-btn {
+            background: #6b1a1a;
+            color: #fff;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .lightbox .lb-delete-btn:hover { background: #922; }
+    </style>
+</head>
+<body>
+    <h1>Art Show Manager</h1>
+    <p class="subtitle">Manage your ambient TV display remotely</p>
+
+    <!-- Images Section -->
+    <section>
+        <h2 style="margin-top:0;">Images (<span id="image-count">0</span>)</h2>
+
+        <div class="upload-area" id="upload-area">
+            <p>Tap to select images or drag & drop here</p>
+            <input type="file" id="file-input" multiple accept="image/*">
+        </div>
+        <div id="upload-status" class="status"></div>
+
+        <div class="image-grid" id="image-grid"></div>
+    </section>
+
+    <!-- Cities Section -->
+    <section>
+        <h2 style="margin-top:0;">Weather Cities</h2>
+        <div id="city-list"></div>
+        <div style="margin-top: 12px; display: flex; gap: 8px;">
+            <button onclick="addCity()">+ Add City</button>
+            <button class="btn-save" onclick="saveCities()">Save Cities</button>
+        </div>
+        <div id="city-status" class="status"></div>
+        <p class="count">Format: City,State/Region,Country</p>
+    </section>
+
+    <!-- Countdown Section -->
+    <section>
+        <h2 style="margin-top:0;">Countdown Target</h2>
+        <input type="datetime-local" id="countdown-input">
+        <div style="margin-top: 12px;">
+            <button class="btn-save" onclick="saveCountdown()">Save Date</button>
+        </div>
+        <div id="countdown-status" class="status"></div>
+    </section>
+
+    <!-- Visibility Section -->
+    <section>
+        <h2 style="margin-top:0;">Overlay Visibility</h2>
+        <p class="count" style="margin-bottom: 12px;">Toggle which elements appear on the art show display</p>
+        <label class="toggle-row"><input type="checkbox" id="vis-countdown" onchange="saveVisibility()"> <span>Countdown</span></label>
+        <label class="toggle-row"><input type="checkbox" id="vis-time" onchange="saveVisibility()"> <span>Time &amp; Date</span></label>
+        <label class="toggle-row"><input type="checkbox" id="vis-weather" onchange="saveVisibility()"> <span>Weather / Temperatures</span></label>
+
+        <div style="margin-top: 16px; margin-bottom: 8px; font-size: 14px; color: #aaa;">Overlay Position</div>
+        <div style="display: flex; gap: 8px;">
+            <label class="toggle-row" style="flex: 1; justify-content: center;">
+                <input type="radio" name="overlay-pos" value="left" id="pos-left" onchange="saveVisibility()" style="width: 18px; height: 18px; accent-color: #1a5276; cursor: pointer;">
+                <span>Left Edge</span>
+            </label>
+            <label class="toggle-row" style="flex: 1; justify-content: center;">
+                <input type="radio" name="overlay-pos" value="right" id="pos-right" onchange="saveVisibility()" style="width: 18px; height: 18px; accent-color: #1a5276; cursor: pointer;">
+                <span>Right Edge</span>
+            </label>
+        </div>
+
+        <div id="vis-status" class="status"></div>
+    </section>
+
+    <!-- Lightbox -->
+    <div class="lightbox" id="lightbox">
+        <button class="close-btn" onclick="closeLightbox()">&times;</button>
+        <button class="nav-btn nav-prev" onclick="lightboxNav(-1)">&#8249;</button>
+        <button class="nav-btn nav-next" onclick="lightboxNav(1)">&#8250;</button>
+        <img id="lightbox-img" src="" onclick="event.stopPropagation()">
+        <div class="info-bar">
+            <span class="file-info" id="lightbox-info">Loading...</span>
+            <button class="lb-delete-btn" onclick="lightboxDelete()">Delete Image</button>
+        </div>
+    </div>
+
+    <script>
+        // ─── Lightbox ────────────────────────────────────────────
+        const lightbox = document.getElementById('lightbox');
+        const lightboxImg = document.getElementById('lightbox-img');
+        const lightboxInfo = document.getElementById('lightbox-info');
+        let lightboxImages = [];   // current list of filenames
+        let lightboxIndex = 0;
+
+        function formatFileSize(bytes) {
+            if (bytes < 1024) return bytes + ' B';
+            if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+            return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+        }
+
+        async function openLightbox(filename) {
+            // Build image list from current grid
+            lightboxImages = Array.from(imageGrid.querySelectorAll('.image-card img'))
+                .map(img => {
+                    const src = img.getAttribute('src');
+                    // extract filename from "art/filename?v=..."
+                    return src.split('/').pop().split('?')[0];
+                });
+            lightboxIndex = lightboxImages.indexOf(filename);
+            if (lightboxIndex === -1) lightboxIndex = 0;
+            lightbox.classList.add('active');
+            await showLightboxImage();
+        }
+
+        async function showLightboxImage() {
+            const filename = lightboxImages[lightboxIndex];
+            const cacheBust = Date.now();
+            lightboxImg.src = `art/${filename}?v=${cacheBust}`;
+            lightboxInfo.textContent = `${filename}  (${lightboxIndex + 1}/${lightboxImages.length})  Loading info...`;
+            // Fetch file info from API
+            try {
+                const resp = await fetch(`/api/images/${encodeURIComponent(filename)}/info`);
+                const data = await resp.json();
+                let info = `${filename}  ·  ${formatFileSize(data.sizeBytes)}`;
+                if (data.width && data.height) {
+                    info += `  ·  ${data.width} × ${data.height}`;
+                }
+                info += `  (${lightboxIndex + 1} of ${lightboxImages.length})`;
+                lightboxInfo.textContent = info;
+            } catch (e) {
+                lightboxInfo.textContent = `${filename}  (${lightboxIndex + 1}/${lightboxImages.length})`;
+            }
+        }
+
+        function closeLightbox() {
+            lightbox.classList.remove('active');
+        }
+
+        function lightboxNav(dir) {
+            if (lightboxImages.length === 0) return;
+            lightboxIndex = (lightboxIndex + dir + lightboxImages.length) % lightboxImages.length;
+            showLightboxImage();
+        }
+
+        async function lightboxDelete() {
+            const filename = lightboxImages[lightboxIndex];
+            if (!confirm(`Delete ${filename}?`)) return;
+            const resp = await fetch(`/api/images/${encodeURIComponent(filename)}`, { method: 'DELETE' });
+            if (resp.ok) {
+                lightboxImages.splice(lightboxIndex, 1);
+                if (lightboxImages.length === 0) {
+                    closeLightbox();
+                } else {
+                    lightboxIndex = lightboxIndex % lightboxImages.length;
+                    await showLightboxImage();
+                }
+                setTimeout(loadImages, 500);
+            }
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (!lightbox.classList.contains('active')) return;
+            if (e.key === 'ArrowLeft') lightboxNav(-1);
+            else if (e.key === 'ArrowRight') lightboxNav(1);
+            else if (e.key === 'Escape') closeLightbox();
+            else if (e.key === 'Delete' || e.key === 'Backspace') lightboxDelete();
+        });
+
+        // Swipe navigation
+        let touchStartX = 0;
+        let touchStartY = 0;
+        lightbox.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+            touchStartY = e.changedTouches[0].screenY;
+        }, { passive: true });
+        lightbox.addEventListener('touchend', (e) => {
+            const dx = e.changedTouches[0].screenX - touchStartX;
+            const dy = e.changedTouches[0].screenY - touchStartY;
+            // Only count horizontal swipes (not taps or vertical scrolls)
+            if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) {
+                if (dx < 0) lightboxNav(1);   // swipe left = next
+                else lightboxNav(-1);          // swipe right = prev
+            }
+        }, { passive: true });
+
+        // Close on background click (not on image or buttons)
+        lightbox.addEventListener('click', (e) => {
+            if (e.target === lightbox) closeLightbox();
+        });
+
+        // ─── Images ──────────────────────────────────────────────
+        const imageGrid = document.getElementById('image-grid');
+        const imageCount = document.getElementById('image-count');
+        const uploadArea = document.getElementById('upload-area');
+        const fileInput = document.getElementById('file-input');
+        const uploadStatus = document.getElementById('upload-status');
+
+        async function loadImages() {
+            const resp = await fetch('/api/images');
+            const data = await resp.json();
+            imageCount.textContent = data.images.length;
+            imageGrid.innerHTML = '';
+            const cacheBust = Date.now();
+            data.images.forEach(filename => {
+                const card = document.createElement('div');
+                card.className = 'image-card';
+                card.innerHTML = `
+                    <img src="art/${filename}?v=${cacheBust}" loading="lazy" onclick="openLightbox('${filename}')">
+                    <button class="delete-btn" onclick="event.stopPropagation(); deleteImage('${filename}')">&times;</button>
+                `;
+                imageGrid.appendChild(card);
+            });
+        }
+
+        async function deleteImage(filename) {
+            if (!confirm(`Delete ${filename}?`)) return;
+            const resp = await fetch(`/api/images/${encodeURIComponent(filename)}`, { method: 'DELETE' });
+            if (resp.ok) {
+                // Brief delay so the filesystem (especially iCloud) catches up
+                setTimeout(loadImages, 500);
+            } else {
+                showStatus(uploadStatus, 'error', 'Failed to delete image');
+            }
+        }
+
+        async function uploadFiles(files) {
+            const formData = new FormData();
+            for (const file of files) {
+                formData.append('files', file);
+            }
+            showStatus(uploadStatus, 'success', `Uploading ${files.length} file(s)...`);
+            const resp = await fetch('/api/images/upload', { method: 'POST', body: formData });
+            if (resp.ok) {
+                const data = await resp.json();
+                showStatus(uploadStatus, 'success', `Uploaded ${data.uploaded.length} image(s). Total: ${data.total}`);
+                loadImages();
+            } else {
+                showStatus(uploadStatus, 'error', 'Upload failed');
+            }
+        }
+
+        uploadArea.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) uploadFiles(e.target.files);
+        });
+        uploadArea.addEventListener('dragover', (e) => { e.preventDefault(); uploadArea.classList.add('dragover'); });
+        uploadArea.addEventListener('dragleave', () => uploadArea.classList.remove('dragover'));
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            if (e.dataTransfer.files.length > 0) uploadFiles(e.dataTransfer.files);
+        });
+
+        // ─── Cities ──────────────────────────────────────────────
+        const cityListEl = document.getElementById('city-list');
+        const cityStatus = document.getElementById('city-status');
+
+        async function loadCities() {
+            const resp = await fetch('/api/cities');
+            const data = await resp.json();
+            renderCities(data.cities);
+        }
+
+        function renderCities(cities) {
+            cityListEl.innerHTML = '';
+            cities.forEach((city, i) => {
+                const row = document.createElement('div');
+                row.className = 'city-row';
+                row.innerHTML = `
+                    <input type="text" value="${city}" data-index="${i}">
+                    <button class="btn-danger" onclick="removeCity(${i})">✕</button>
+                `;
+                cityListEl.appendChild(row);
+            });
+        }
+
+        function addCity() {
+            const row = document.createElement('div');
+            row.className = 'city-row';
+            row.innerHTML = `
+                <input type="text" placeholder="City,State,Country" value="">
+                <button class="btn-danger" onclick="this.parentElement.remove()">✕</button>
+            `;
+            cityListEl.appendChild(row);
+            row.querySelector('input').focus();
+        }
+
+        function removeCity(index) {
+            const rows = cityListEl.querySelectorAll('.city-row');
+            if (rows[index]) rows[index].remove();
+        }
+
+        async function saveCities() {
+            const inputs = cityListEl.querySelectorAll('input[type="text"]');
+            const cities = Array.from(inputs).map(i => i.value.trim()).filter(v => v.length > 0);
+            const resp = await fetch('/api/cities', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ cities })
+            });
+            if (resp.ok) {
+                showStatus(cityStatus, 'success', `Saved ${cities.length} cities. Changes take effect on next weather refresh.`);
+            } else {
+                showStatus(cityStatus, 'error', 'Failed to save cities');
+            }
+        }
+
+        // ─── Countdown ──────────────────────────────────────────
+        const countdownInput = document.getElementById('countdown-input');
+        const countdownStatus = document.getElementById('countdown-status');
+
+        async function loadCountdown() {
+            const resp = await fetch('/api/countdown');
+            const data = await resp.json();
+            // Convert to datetime-local format
+            countdownInput.value = data.countdownDate.slice(0, 16);
+        }
+
+        async function saveCountdown() {
+            const val = countdownInput.value;
+            if (!val) { showStatus(countdownStatus, 'error', 'Please select a date'); return; }
+            const resp = await fetch('/api/countdown', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ countdownDate: val + ':00' })
+            });
+            if (resp.ok) {
+                showStatus(countdownStatus, 'success', 'Countdown date saved. Display updates within seconds.');
+            } else {
+                showStatus(countdownStatus, 'error', 'Failed to save');
+            }
+        }
+
+        // ─── Helpers ─────────────────────────────────────────────
+        function showStatus(el, type, msg) {
+            el.className = `status ${type}`;
+            el.textContent = msg;
+            setTimeout(() => { el.style.display = 'none'; el.className = 'status'; }, 5000);
+        }
+
+        // ─── Visibility ──────────────────────────────────────────
+        const visCountdown = document.getElementById('vis-countdown');
+        const visTime = document.getElementById('vis-time');
+        const visWeather = document.getElementById('vis-weather');
+        const visStatus = document.getElementById('vis-status');
+
+        const posLeft = document.getElementById('pos-left');
+        const posRight = document.getElementById('pos-right');
+
+        async function loadVisibility() {
+            const resp = await fetch('/api/visibility');
+            const data = await resp.json();
+            visCountdown.checked = data.countdown;
+            visTime.checked = data.time;
+            visWeather.checked = data.weather;
+            if (data.overlayPosition === 'right') {
+                posRight.checked = true;
+            } else {
+                posLeft.checked = true;
+            }
+        }
+
+        async function saveVisibility() {
+            const overlayPosition = posRight.checked ? 'right' : 'left';
+            const resp = await fetch('/api/visibility', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    countdown: visCountdown.checked,
+                    time: visTime.checked,
+                    weather: visWeather.checked,
+                    overlayPosition: overlayPosition
+                })
+            });
+            if (resp.ok) {
+                showStatus(visStatus, 'success', 'Visibility updated. Display changes within ~2 minutes.');
+            } else {
+                showStatus(visStatus, 'error', 'Failed to save visibility');
+            }
+        }
+
+        // ─── Paste to upload ─────────────────────────────────────
+        document.addEventListener('paste', (e) => {
+            const items = e.clipboardData?.items;
+            if (!items) return;
+            const files = [];
+            for (const item of items) {
+                if (item.type.startsWith('image/')) {
+                    const file = item.getAsFile();
+                    if (file) {
+                        // Give pasted images a timestamp name
+                        const ext = file.type.split('/')[1] || 'png';
+                        const named = new File([file], `pasted-${Date.now()}.${ext}`, { type: file.type });
+                        files.push(named);
+                    }
+                }
+            }
+            if (files.length > 0) {
+                uploadFiles(files);
+            }
+        });
+
+        // ─── Init ────────────────────────────────────────────────
+        loadImages();
+        loadCities();
+        loadCountdown();
+        loadVisibility();
+    </script>
+</body>
+</html>

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700;900&display=swap" rel="stylesheet">
+    <title>Ambient TV</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background: #0a0a0f;
+            color: #e0e0e0;
+            font-family: 'Roboto', sans-serif;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        h1 {
+            font-size: 24px;
+            font-weight: 300;
+            letter-spacing: 6px;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.35);
+            margin-bottom: 48px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px;
+            width: 100%;
+            max-width: 720px;
+        }
+
+        .card {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 24px;
+            border-radius: 20px;
+            cursor: pointer;
+            text-decoration: none;
+            color: #fff;
+            overflow: hidden;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px rgb(65, 65, 65);
+        }
+        .card:active {
+            transform: translateY(0);
+        }
+
+        .card .icon {
+            font-size: 56px;
+            margin-bottom: 16px;
+            line-height: 1;
+        }
+        .card .label {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+        .card .sublabel {
+            font-size: 13px;
+            font-weight: 300;
+            color: rgba(255,255,255,0.5);
+            margin-top: 6px;
+        }
+
+        /* Card themes */
+        .card-art {
+            background: linear-gradient(135deg, #1a1a3e, #2d1b4e);
+            border: 1px solid rgba(120, 80, 200, 0.2);
+        }
+        .card-fireplace {
+            background: linear-gradient(135deg, #3e1a0a, #4e2a1b);
+            border: 1px solid rgba(200, 100, 40, 0.2);
+        }
+        .card-rain {
+            background: linear-gradient(135deg, #0a2a3e, #1a3040);
+            border: 1px solid rgba(60, 140, 180, 0.2);
+        }
+
+        /* Admin row */
+        .admin-row {
+            width: 100%;
+            position: center;
+            align-items: center;
+            justify-content: center;
+            margin-top: 200px;
+            display: flex;
+            gap: 16px;
+        }
+        .admin-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 24px;
+            border-radius: 12px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.08);
+            color: rgba(255,255,255,0.4);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 400;
+            transition: background 0.2s, color 0.2s;
+        }
+        .admin-btn:hover {
+            background: rgba(255,255,255,0.1);
+            color: rgba(255,255,255,0.7);
+
+        }
+        .admin-btn .icon { font-size: 18px; }
+
+        @media (max-width: 1024px) {
+            .grid { grid-template-columns: 1fr; max-width: 450px; }
+            .card { padding: 32px 20px; }
+            .card .icon { font-size: 44px; }
+            .card .label { font-size: 22px; }
+            .admin-row { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Ambient TV</h1>
+
+    <div class="grid">
+        <a class="card card-art" href="./artshow.html">
+            <span class="icon">🎨</span>
+            <span class="label">Art</span>
+            <span class="sublabel">Art slideshow + weather</span>
+        </a>
+        <a class="card card-fireplace" href="./fireplace.html">
+            <span class="icon">🔥</span>
+            <span class="label">Fireplace</span>
+            <span class="sublabel">Cozy live stream</span>
+        </a>
+        <a class="card card-rain" href="https://www.rainymood.com">
+            <span class="icon">🌧</span>
+            <span class="label">Rain</span>
+            <span class="sublabel">Ambient rain sounds</span>
+        </a>
+    </div>
+
+    <div class="admin-row">
+        <a class="admin-btn" href="./manage.html">
+            <span class="icon">⚙</span> Manage
+        </a>
+    </div>
+
+</body>
+</html>

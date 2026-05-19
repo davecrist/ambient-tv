@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ambient TV - Fireplace</title>
+    <style>
+        * { margin: 0; padding: 0; }
+        body { background: #000; overflow: hidden; }
+        iframe {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100vw;
+            height: 100vh;
+            border: none;
+        }
+        .fs-prompt {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.7);
+            color: rgba(255,255,255,0.6);
+            padding: 12px 28px;
+            border-radius: 24px;
+            font-family: -apple-system, sans-serif;
+            font-size: 15px;
+            cursor: pointer;
+            z-index: 100;
+            transition: opacity 0.5s;
+        }
+        .fs-prompt:hover { color: #fff; }
+        .fs-prompt.hidden { opacity: 0; pointer-events: none; }
+    </style>
+</head>
+<body>
+    <iframe
+        id="player"
+        src="https://www.youtube.com/embed/ej-1N-jX_2I?autoplay=1&mute=1&loop=1&playlist=ej-1N-jX_2I&controls=0&showinfo=0&rel=0&modestbranding=1"
+        allow="autoplay; fullscreen; encrypted-media"
+        allowfullscreen>
+    </iframe>
+
+    <div class="fs-prompt" id="fs-prompt" onclick="goFullscreen()">
+        Tap for fullscreen
+    </div>
+
+    <script>
+        function goFullscreen() {
+            const el = document.documentElement;
+            const req = el.requestFullscreen || el.webkitRequestFullscreen || el.mozRequestFullScreen || el.msRequestFullscreen;
+            if (req) {
+                req.call(el).then(() => {
+                    // Unmute after fullscreen (autoplay policy requires muted start)
+                    const iframe = document.getElementById('player');
+                    iframe.src = iframe.src.replace('mute=1', 'mute=0');
+                }).catch(() => {});
+            }
+            document.getElementById('fs-prompt').classList.add('hidden');
+        }
+
+        // Hide prompt after fullscreen is entered via any method
+        document.addEventListener('fullscreenchange', () => {
+            if (document.fullscreenElement) {
+                document.getElementById('fs-prompt').classList.add('hidden');
+            }
+        });
+    </script>
+</body>
+</html>

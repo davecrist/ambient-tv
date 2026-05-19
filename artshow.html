@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" integrity="sha512-9usAa10IRO0HhonpyAIVpjrylPvoDwiPUiKdWk5t3PyolY1cOd4DSE0Ga+ri4AuTroPR5aQvXU9xC6qOPnzFeg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap" rel="stylesheet">
+
+    <title>Ambient TV - Art</title>
+
+    <style>
+        /* Basic body setup */
+        body {
+            background-color: #020202;
+            margin: 0;
+            padding: 0;
+            overflow: hidden; /* Hide scrollbars */
+            color: #ddddddcc; /* Default light text color */
+        }
+        body::-webkit-scrollbar {
+            display: none; /* Hide scrollbar for Chrome, Safari, Opera */
+        }
+
+        /* Slideshow styles */
+        #slideshow-container {
+            width: 100%;
+            height: 100vh;
+            padding: 0;
+            margin: 0;
+            overflow: hidden;
+            position: relative;
+        }
+        #slideshow-container img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            padding: 0;
+            margin: 0;
+            overflow: hidden;
+            opacity: 0;
+            transition: opacity 15s ease-in-out; /* Image crossfade duration */
+        }
+        #slideshow-container img.active {
+            opacity: 1;
+        }
+
+        /* Optional Center Overlay (kept for completeness) */
+        #time-overlay {
+					
+		    display: flex;
+            /* align-items: flex-start; */
+		    line-height: 1;	
+					
+            position: relative;
+            /*font-family: Arial, sans-serif;*/
+            font-family: "Roboto", sans-serif;
+            background-color: transparent;
+            font-size: .4in;
+            font-weight: bold;
+            text-shadow: 0px 0px 5px rgba(0,0,0,0.8);
+            -webkit-background-clip: text;
+            -moz-background-clip: text;
+            background-clip: text;
+            line-height: .4in;
+            top: 20px;
+            left: .3in;
+            vertical-align: middle;
+          /*  height: .9in; */
+            opacity: .6;
+            z-index: 11;
+            color: rgba(255, 255, 255, 0.75);
+            padding: 00px;
+            overflow: hidden;
+			align-items: center;
+
+            padding: 4px;
+						
+            /* display: none; */ /* Uncomment if not using this overlay */
+			
+        }
+
+        /* Weather Block - Top Left */
+        .weather-overview {
+            font-family: "Roboto", sans-serif;
+            background-color: rgba(30, 30, 30, 0.1);
+            border-radius: 0px 16px 16px 0px;
+            padding: 10px;
+            color: rgba(255, 255, 255, 0.6);
+            box-shadow: 0px 0px 5px rgba(128, 128, 128, 0.0);
+			text-shadow: 0px 0px 5px rgba(0,0,0,0.85);
+            width: fit-content;
+            position: fixed;
+            /* top: 0px;
+            left: .5em; */
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 100;
+			align-items: center;
+			 
+    /* 1. Dark inner shadow for depth (top/left) 
+       2. Light outer shadow for the bottom highlight (bottom/right) */
+    box-shadow: 
+        inset -15px 0px 66px -8px rgba(0, 0, 0, 0.15);/*
+        0.5px 1px 12px rgba(255, 255, 255, 0.2);
+        
+    /* Optional: A subtle dark border helps define the "cut" into the surface */
+   /* border: 1px solid rgba(0, 0, 0, 0.5);
+    border-left: none;*/ /* Keeps your flat left edge flush if positioned on the side */
+			
+        }
+
+        /* Individual Weather Location Container - Handles fade animation */
+        .weather-container {
+            opacity: 1;
+            transition: opacity 15s ease-in-out; /* Fade in/out duration */
+            margin-bottom: 3px;
+            color: rgba(255, 255, 255, 0.75);
+        }
+        .weather-container:last-child {
+             margin-bottom: 0;
+        }
+        .weather-container.fading-out {
+            opacity: 0; /* State for fade-out */
+        }
+
+        /* Styling for content *inside* each weather container */
+        .weather-item {
+             text-align: center; /* Center city name and condition line */
+             padding-top: 5px;
+        }
+
+        /* *** NEW/MODIFIED: Flexbox for Temp/Icon Alignment *** */
+        .current-temp {
+            display: flex;         /* Enable Flexbox */
+            align-items: center;  /* Vertically center items */
+            justify-content: center; /* Horizontally center items */
+            margin-top: 5px;
+            margin-bottom: 5px;
+        }
+        /* Ensure temp span and icon adapt */
+         .current-temp span {
+             line-height: 1; /* Adjust line height if needed */
+         }
+         .current-temp i {
+             line-height: 1; /* Match line height */
+             /* vertical-align is ignored in flex items, so removed */
+         }
+        /* *** End Flexbox Styles *** */
+
+         .condition {
+			margin-top: 3px;
+			margin-bottom: 3px;
+			font-size: 60%;
+			font-weight: 300;
+         }
+				 
+        .countdown-target {
+            display: block;
+            font-size: 30%;
+            font-weight: 700;
+            line-height: 1.3;
+            margin-bottom: 2px;
+        }
+
+        /* Interactive hover hints */
+        #time-info, #date-info {
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+        #time-info:hover, #date-info:hover {
+            color: rgba(255, 255, 255, 0.95);
+        }
+        #weather-list {
+            cursor: pointer;
+        }
+        #weather-list:hover .weather-container {
+            color: rgba(255, 255, 255, 0.95);
+            transition: color 0.3s;
+        }
+  </style>
+</head>
+<body>
+
+    <div class="weather-overview">
+        <div id="time-info" title="Click to skip to next image" style="font-size:400%; font-weight:800; line-height: 1;  color: rgba(255, 255, 255, 0.75); text-align: center; z-index: 200; ">Waiting for time</div>
+        <div id="date-info" title="Click to skip to next image" style="font-size:75%; font-weight:500; color: rgba(255, 255, 255, 0.75); margin-bottom: 10px; text-align: center; z-index: 200; ">Waiting for date</div>
+
+        <div id="weather-list" title="Click to refresh weather"></div>
+
+        <div id="refreshTime" style="font-size:10%; text-align: center; color: rgba(255, 255, 255, 0.15); font-weight:400; margin-top:3px;z-index: 200;"></div>
+    </div>
+
+  <div id="slideshow-container"></div>
+
+   <!-- <center>
+        <div id="time-overlay"></div>
+    </center> -->
+
+  <script>
+
+    ////////////////////////////////////////////////////////////
+    // Toggles Fullscreen Mode
+    ////////////////////////////////////////////////////////////
+    function toggleFullScreen() {
+        // Basic check if fullscreen is supported and not already active
+        if ((document.fullscreenEnabled || document.webkitFullscreenEnabled || document.mozFullScreenEnabled || document.msFullscreenEnabled) &&
+            !(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement))
+        {
+            const el = document.documentElement;
+            if (el.requestFullscreen) {
+                el.requestFullscreen().catch(err => console.error(`FS Error: ${err.message} (${err.name})`));
+            } else if (el.webkitRequestFullscreen) { /* Safari */
+                el.webkitRequestFullscreen();
+            } else if (el.mozRequestFullScreen) { /* Firefox */
+                el.mozRequestFullScreen();
+            } else if (el.msRequestFullscreen) { /* IE/Edge */
+                el.msRequestFullscreen();
+            }
+        } else {
+            // Exit fullscreen if active
+            if (document.exitFullscreen) {
+                document.exitFullscreen();
+            } else if (document.webkitExitFullscreen) { /* Safari */
+                document.webkitExitFullscreen();
+            } else if (document.mozCancelFullScreen) { /* Firefox */
+                document.mozCancelFullScreen();
+            } else if (document.msExitFullscreen) { /* IE/Edge */
+                document.msExitFullscreen();
+            }
+        }
+    }
+
+
+    ///////////////////////////////////////////////////////////
+    // Image Slideshow Setup — dynamically loaded from API
+    ///////////////////////////////////////////////////////////
+    let imageLinks = [];
+    const slideshowContainer = document.getElementById("slideshow-container");
+    const imageChangeIntervalMinutes = 47;
+    let imageUpdater;
+    let imageRefreshInterval;
+
+    // Shuffle Array (Fisher-Yates)
+    function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+    }
+
+    // Fetch image list from API
+    async function fetchImageList() {
+        try {
+            const resp = await fetch('/api/images');
+            const data = await resp.json();
+            return data.images.map(f => `art/${f}`);
+        } catch (e) {
+            console.error("Failed to fetch image list:", e);
+            return null;
+        }
+    }
+
+    // Check for new/removed images and update slideshow without jarring restart
+    async function refreshImages() {
+        const newList = await fetchImageList();
+        if (!newList) return;
+        const currentSet = new Set(imageLinks);
+        const newSet = new Set(newList);
+        // Only restart if images actually changed
+        if (newList.length !== imageLinks.length || newList.some(img => !currentSet.has(img))) {
+            console.log(`Image list changed (${imageLinks.length} → ${newList.length}). Refreshing slideshow.`);
+            imageLinks = newList;
+            shuffleArray(imageLinks);
+            startSlideshow();
+        }
+    }
+
+    function nextImage() {
+        const currentImage = slideshowContainer.querySelector("img.active");
+        if (!currentImage) {
+             const firstImage = slideshowContainer.querySelector("img:first-child");
+             if (firstImage) firstImage.classList.add("active");
+             return;
+        }
+        let nextImg = currentImage.nextElementSibling;
+        if (!nextImg || nextImg.tagName !== 'IMG') {
+            nextImg = slideshowContainer.querySelector("img:first-child");
+        }
+        if (nextImg && nextImg !== currentImage) {
+            currentImage.classList.remove("active");
+            nextImg.classList.add("active");
+        }
+    }
+
+    function startSlideshow() {
+        if (!slideshowContainer || imageLinks.length === 0) {
+            console.error("Slideshow container or image links missing.");
+            return;
+        }
+        slideshowContainer.innerHTML = '';
+
+        imageLinks.forEach((link, index) => {
+            const imageElement = document.createElement("img");
+            imageElement.src = link;
+            imageElement.alt = `Slideshow image ${index + 1}`;
+            if (index === 0) {
+                imageElement.classList.add("active");
+            }
+            slideshowContainer.appendChild(imageElement);
+        });
+
+        if (imageUpdater) clearInterval(imageUpdater);
+        imageUpdater = setInterval(nextImage, 60000 * imageChangeIntervalMinutes);
+    }
+
+    // Poll for image/config changes every 2 minutes
+    function startImageRefresh() {
+        if (imageRefreshInterval) clearInterval(imageRefreshInterval);
+        imageRefreshInterval = setInterval(async () => {
+            await refreshImages();
+            await fetchCityList();
+            await fetchCountdownDate();
+            await fetchVisibility();
+        }, 2 * 60 * 1000);
+    }
+
+    ////////////////////////////////////////
+    // Weather Functions
+    ////////////////////////////////////////
+    function getWeather(city, state, country) {
+        return new Promise((resolve, reject) => {
+            const safeCity = encodeURIComponent(city);
+            const safeState = encodeURIComponent(state);
+            const safeCountry = encodeURIComponent(country);
+            const geocodingApiUrl = `https://nominatim.openstreetmap.org/search?city=${safeCity}&county=${safeState}&country=${safeCountry}&format=json&limit=1`;
+
+            fetch(geocodingApiUrl)
+                .then(response => {
+                    if (!response.ok) throw new Error(`Geocoding HTTP error! Status: ${response.status}`);
+                    return response.json();
+                })
+                .then(geoData => {
+                    if (!geoData || geoData.length === 0) throw new Error(`Location '${city}, ${state}' not found.`);
+                    const { lat, lon } = geoData[0];
+                    const weatherApiUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true&daily=weathercode,temperature_2m_max,temperature_2m_min&temperature_unit=fahrenheit&windspeed_unit=mph&precipitation_unit=inch`;
+                    return fetch(weatherApiUrl);
+                })
+                .then(response => {
+                    if (!response.ok) throw new Error(`Weather API HTTP error! Status: ${response.status}`);
+                    return response.json();
+                 })
+                .then(weatherData => {
+                    if (!weatherData?.current_weather || !weatherData?.daily) throw new Error(`Incomplete weather data for ${city}.`);
+                    const { icon, description } = getWeatherIconAndDescription(weatherData.daily.weathercode[0]);
+                    const weatherInfo = {
+                        city: city,
+                        state: state,
+                        temperature: weatherData.current_weather.temperature,
+                        weather: description,
+                        icon: icon,
+                        maxTemp: weatherData.daily.temperature_2m_max[0],
+                        minTemp: weatherData.daily.temperature_2m_min[0],
+                    };
+                    resolve(weatherInfo);
+                })
+                .catch(error => {
+                    // Don't log full error here, let the caller handle it for UI update
+                    reject(error);
+                });
+        });
+    }
+
+    function getWeatherIconAndDescription(code) {
+         // WMO Weather interpretation codes (simplified)
+        const interpretations = {
+             0: { icon: "fa-sun", desc: "Clear Sky" },
+             1: { icon: "fa-cloud-sun", desc: "Mainly Clear" },
+             2: { icon: "fa-cloud", desc: "Partly cloudy" },
+             3: { icon: "fa-cloud", desc: "Overcast" },
+            45: { icon: "fa-smog", desc: "Fog" },
+            48: { icon: "fa-smog", desc: "Rime Fog" },
+            51: { icon: "fa-cloud-rain", desc: "Light Drizzle" },
+            53: { icon: "fa-cloud-rain", desc: "Moderate Drizzle" },
+            55: { icon: "fa-cloud-rain", desc: "Dense Drizzle" },
+            56: { icon: "fa-icicles", desc: "Light Frizzle" },
+            57: { icon: "fa-icicles", desc: "Dense Frizzle" },
+            61: { icon: "fa-cloud-showers-heavy", desc: "Slight Rain" },
+            63: { icon: "fa-cloud-showers-heavy", desc: "Moderate Rain" },
+            65: { icon: "fa-cloud-showers-heavy", desc: "Heavy Rain" },
+            66: { icon: "fa-cloud-rain", desc: "Light Freezing Rain" },
+            67: { icon: "fa-cloud-rain", desc: "Heavy Freezing Rain" },
+            71: { icon: "fa-snowflake", desc: "Slight Snow" },
+            73: { icon: "fa-snowflake", desc: "Moderate Snow" },
+            75: { icon: "fa-snowflake", desc: "Heavy Snow" },
+            77: { icon: "fa-snowflake", desc: "Snow Grains" },
+            80: { icon: "fa-cloud-showers-heavy", desc: "Slight Rain" },
+            81: { icon: "fa-cloud-showers-heavy", desc: "Moderate Rain" },
+            82: { icon: "fa-cloud-showers-heavy", desc: "Heavy Rain" },
+            85: { icon: "fa-snowflake", desc: "Slight Snow " },
+            86: { icon: "fa-snowflake", desc: "Heavy Snow Showers" },
+            95: { icon: "fa-bolt", desc: "Thunderstorm" },
+            96: { icon: "fa-bolt-lightning", desc: "Thunderstorm + slight hail" },
+            99: { icon: "fa-bolt-lightning", desc: "Thunderhail" }
+        };
+        const result = interpretations[code] || { icon: "fa-question-circle", desc: "Unknown" };
+        // console.log(`Weather code ${code}: ${result.desc}`); // Debugging if needed
+        return { icon: result.icon, description: result.desc };
+    }
+
+        // *** FORMAT WEATHER USING FLEXBOX FOR ALIGNMENT ***
+    function formatWeather(weatherData) {
+        const currentTemp = Math.round(weatherData.temperature);
+        const minTemp = Math.round(weatherData.minTemp);
+        const maxTemp = Math.round(weatherData.maxTemp);
+
+        // HTML structure using Flexbox alignment via CSS on .current-temp
+        // Comments have been removed from inside the string below
+        const weatherString = `
+        <div class="weather-item">
+          <span style="font-size:100%; font-weight:500;">${weatherData.city}</span>
+          
+          <div class="current-temp">
+                <span style="font-size:300%; font-weight:800; line-height: 1;">${currentTemp}°</span>
+                <i class="fas ${weatherData.icon}" style="font-size:250%; margin-left: 15px; line-height: 1;"></i>
+          </div>
+          <div class="condition">${minTemp}° / ${maxTemp}° &nbsp; ${weatherData.weather}</div>
+        </div>
+      `;
+        return weatherString;
+    }
+
+    // Main function to update weather with FADE animation
+    function updateWeather(masterDivId, cityListToUpdate) {
+        const masterDiv = document.getElementById(masterDivId);
+        if (!masterDiv) {
+            console.error(`Master container #${masterDivId} not found.`);
+            return;
+        }
+        if (typeof window.weatherRetries === 'undefined') window.weatherRetries = {};
+
+        cityListToUpdate.forEach(cityInfo => {
+            const [city, state, country] = cityInfo.split(",");
+            const elementId = (city + state).replace(/[^a-zA-Z0-9]/g, ''); // Robust ID
+            let element = document.getElementById(elementId);
+            let isInitialLoad = false;
+
+            if (!element) {
+                isInitialLoad = true;
+                element = document.createElement('div');
+                element.id = elementId;
+                element.classList.add('weather-container');
+                element.innerHTML = `<div class="weather-item">Loading ${city}...</div>`;
+                masterDiv.appendChild(element);
+                window.weatherRetries[elementId] = 0;
+            }
+
+            if (!isInitialLoad) element.classList.add('fading-out');
+            else element.classList.remove('fading-out'); // Ensure not fading on initial load
+
+            getWeather(city, state, country)
+                .then(weatherInfo => {
+                    window.weatherRetries[elementId] = 0;
+                    const formattedWeather = formatWeather(weatherInfo);
+                    setTimeout(() => {
+                        element.innerHTML = formattedWeather;
+                        element.classList.remove('fading-out'); // Trigger fade-in
+                    }, isInitialLoad ? 10 : 2500); // 2.5s delay for fade-out
+                })
+                .catch(error => {
+                    console.error(`Weather fetch/process failed for ${city}, ${state}:`, error.message); // Log the error message
+                    window.weatherRetries[elementId]++;
+                    const maxRetries = 3;
+                    let errorMessage = `<div class="weather-item" style="pading-top: 25px; color: #ffcccc;">Error: ${city}`; // Style error
+                    if (window.weatherRetries[elementId] <= maxRetries) {
+                       errorMessage += `<br><span style='font-size: 80%;'>Retry ${window.weatherRetries[elementId]}/${maxRetries} scheduled...</span></div>`;
+                       console.log(`Scheduling retry ${window.weatherRetries[elementId]} for ${city} in ${15 * window.weatherRetries[elementId]}s`);
+                       setTimeout(() => updateWeather(masterDivId, [cityInfo]), 15000 * window.weatherRetries[elementId]); // Exponential backoff retry
+                    } else {
+                       errorMessage += `<br><span style='font-size: 80%;'>Max retries reached.</span></div>`;
+                    }
+                    setTimeout(() => { // Update UI with error
+                        element.innerHTML = errorMessage;
+                        element.classList.remove('fading-out');
+                    }, isInitialLoad ? 10 : 2500);
+                });
+        });
+    }
+
+    // City list — loaded from API, with fallback
+    let cityList = [
+        "Columbia,Maryland,United States",
+        "Lake Worth,Florida,United States",
+        "Montgomery,Vermont,United States",
+        "Positano,Campania,Italy",
+        "Tiverton,Rhode Island,United States",
+        "Lyman,South Carolina,United States",
+        "Key West,Florida,United States"
+    ];
+
+    async function fetchCityList() {
+        try {
+            const resp = await fetch('/api/cities');
+            const data = await resp.json();
+            if (data.cities && data.cities.length > 0) {
+                cityList = data.cities;
+            }
+        } catch (e) {
+            console.warn("Could not fetch city list from API, using defaults.", e);
+        }
+    }
+
+    // Weather Update Interval Setup
+    const weatherUpdateIntervalMinutes = 33;
+    const refreshElement = document.getElementById("refreshTime");
+    let weatherUpdater;
+
+    function runWeatherUpdate() {
+        console.log(`Updating weather at ${new Date().toLocaleTimeString()}`);
+				console.log(`Next update in ${weatherUpdateIntervalMinutes}`);
+        if (refreshElement) {
+			let refreshDate = new Date();
+            refreshDate.setMinutes(refreshDate.getMinutes() + weatherUpdateIntervalMinutes);
+            refreshElement.innerHTML = `At: ${refreshDate.toLocaleTimeString()}`;
+        }
+        updateWeather("weather-list", cityList);
+    }
+
+    function startWeatherUpdates() {
+        if (weatherUpdater) clearInterval(weatherUpdater);
+        runWeatherUpdate(); // Initial call
+        weatherUpdater = setInterval(runWeatherUpdate, 60000 * weatherUpdateIntervalMinutes);
+    }
+
+		/////////////////
+		// Countdown formatter
+		/////////////////
+    let countdownTargetDate = '2027-01-01T00:00:00';
+
+    async function fetchCountdownDate() {
+        try {
+            const resp = await fetch('/api/countdown');
+            const data = await resp.json();
+            if (data.countdownDate) {
+                countdownTargetDate = data.countdownDate;
+            }
+        } catch (e) {
+            console.warn("Could not fetch countdown date from API, using default.", e);
+        }
+    }
+
+    // Visibility settings
+    let overlayVisibility = { countdown: true, time: true, weather: true, overlayPosition: 'left' };
+
+    async function fetchVisibility() {
+        try {
+            const resp = await fetch('/api/visibility');
+            if (!resp.ok) return;
+            const data = await resp.json();
+            // Only apply if we got valid booleans; default to true for any missing field
+            overlayVisibility = {
+                countdown: data.countdown !== false,
+                time: data.time !== false,
+                weather: data.weather !== false,
+                overlayPosition: data.overlayPosition || 'left'
+            };
+            applyVisibility();
+        } catch (e) {
+            // On any failure, keep defaults (all visible)
+            console.warn("Could not fetch visibility from API, showing all.", e);
+        }
+    }
+
+    function applyVisibility() {
+        const overlay = document.querySelector('.weather-overview');
+        const timeEl = document.getElementById('time-info');
+        const dateEl = document.getElementById('date-info');
+        const weatherEl = document.getElementById('weather-list');
+        const refreshEl = document.getElementById('refreshTime');
+
+        // Time includes the countdown (they're in the same element)
+        if (timeEl) timeEl.style.display = overlayVisibility.time ? '' : 'none';
+        if (dateEl) dateEl.style.display = overlayVisibility.time ? '' : 'none';
+        if (weatherEl) weatherEl.style.display = overlayVisibility.weather ? '' : 'none';
+        if (refreshEl) refreshEl.style.display = overlayVisibility.weather ? '' : 'none';
+
+        // Handle countdown separately within the time display
+        // (controlled via the getCountdown function below)
+
+        // Apply overlay position (left or right edge)
+        if (overlay) {
+            if (overlayVisibility.overlayPosition === 'right') {
+                overlay.style.left = 'auto';
+                overlay.style.right = '0';
+                overlay.style.borderRadius = '16px 0px 0px 16px';
+                overlay.style.boxShadow = 'inset 15px 0px 66px -8px rgba(0, 0, 0, 0.15)';
+            } else {
+                overlay.style.left = '0';
+                overlay.style.right = 'auto';
+                overlay.style.borderRadius = '0px 16px 16px 0px';
+                overlay.style.boxShadow = 'inset -15px 0px 66px -8px rgba(0, 0, 0, 0.15)';
+            }
+        }
+
+        // If all are hidden, hide the entire overlay panel
+        const allHidden = !overlayVisibility.countdown && !overlayVisibility.time && !overlayVisibility.weather;
+        if (overlay) overlay.style.display = allHidden ? 'none' : '';
+    }
+
+    function getCountdown() {
+        // If countdown is hidden via manage settings, return empty
+        if (!overlayVisibility.countdown) return '';
+        const targetDate = new Date(countdownTargetDate);
+
+        // Get the current date and time
+        const now = new Date();
+
+        // Calculate the total difference in milliseconds
+        let difference = (targetDate - now);
+
+        // If the target date has passed, return "000 days, 00:00:00"
+        if (difference < 0) {
+            difference = 0;
+    }
+
+  // Calculate days, hours, minutes, and seconds
+  const days = Math.floor(difference / (1000 * 60 * 60 * 24));
+  const hours = Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+  const minutes = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60));
+  const seconds = Math.floor((difference % (1000 * 60)) / 1000);
+
+  // Format the values with leading zeros
+  const formattedDays = String(days).padStart(2, '0');
+  const formattedHours = String(hours).padStart(2, '0');
+  const formattedMinutes = String(minutes).padStart(2, '0');
+  const formattedSeconds = String(seconds).padStart(2, '0');
+  
+	if ( difference > 0) {
+  // Return the final formatted string
+  	return `<span class='countdown-target' size=50%;>${formattedDays} days, ${formattedHours}:${formattedMinutes}:${formattedSeconds}</span>`;
+	}
+	else {
+		return `<span class='countdown-target' size=50%;>Art Show</span>`;
+	}
+}
+
+		
+		
+    ////////////////////////////////////////
+    // Time and Date Display Update
+    ////////////////////////////////////////
+    function updateTime() {
+        const d = new Date();
+				const target = getCountdown();
+        let hours = d.getHours();
+        hours = hours % 12;
+        hours = hours ? hours : 12; // the hour '0' should be '12'
+        const minutes = d.getMinutes().toString().padStart(2, '0');
+        const newTime = `${hours}:${minutes}`;
+
+        const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sept", "Oct", "Nov", "Dec"];
+        const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+        const month = months[d.getMonth()];
+        const date = d.getDate();
+        const day = days[d.getDay()];
+        let order = "th";
+        if (date % 10 === 1 && date !== 11) order = "st";
+        else if (date % 10 === 2 && date !== 12) order = "nd";
+        else if (date % 10 === 3 && date !== 13) order = "rd";
+        const newDate = `${day} — ${month} ${date}${order}`;
+
+        const timeInfoEl = document.getElementById("time-info");
+        const dateInfoEl = document.getElementById("date-info");
+        if (timeInfoEl) timeInfoEl.innerHTML = target +  newTime;
+        if (dateInfoEl) dateInfoEl.innerHTML = newDate;
+    }
+    updateTime(); // Initial call
+    setInterval(updateTime, 500); // Update clock every 5 seconds
+
+    ////////////////////////////////////////
+    // Daily Page Reload
+    ////////////////////////////////////////
+    // setTimeout(() => {
+//         console.log("Performing daily reload...");
+//         location.reload();
+//     }, 24 * 60 * 60 * 1000); // 24 hours
+
+    ////////////////////////////////////////
+    // Initialize on DOM Load
+    ////////////////////////////////////////
+    document.addEventListener("DOMContentLoaded", async () => {
+        console.log("DOM fully loaded. Loading config from API...");
+
+        // Load config from API (images, cities, countdown)
+        const images = await fetchImageList();
+        if (images && images.length > 0) {
+            imageLinks = images;
+            shuffleArray(imageLinks);
+        }
+        await fetchCityList();
+        await fetchCountdownDate();
+        await fetchVisibility();
+
+        console.log(`Loaded ${imageLinks.length} images, ${cityList.length} cities.`);
+        setTimeout(startSlideshow, 3000);
+        startImageRefresh();
+        startWeatherUpdates();
+
+        const timeInfoEl = document.getElementById("time-info");
+        if (timeInfoEl) {
+            timeInfoEl.addEventListener("click", () => {
+                console.log("Time clicked, advancing image.");
+                nextImage();
+                if (imageUpdater) clearInterval(imageUpdater);
+                imageUpdater = setInterval(nextImage, 60000 * imageChangeIntervalMinutes);
+            });
+        }
+
+        const weatherListEl = document.getElementById("weather-list");
+        if (weatherListEl) {
+            weatherListEl.addEventListener("click", () => {
+                console.log("Weather clicked, refreshing weather.");
+                runWeatherUpdate();
+                if (weatherUpdater) clearInterval(weatherUpdater);
+                weatherUpdater = setInterval(runWeatherUpdate, 60000 * weatherUpdateIntervalMinutes);
+            });
+        }
+
+        // Optional: Add user interaction for fullscreen
+        // document.body.addEventListener('click', toggleFullScreen, { once: true });
+        // Or trigger immediately (might require user interaction first in some browsers)
+        // toggleFullScreen();
+    });
+
+     // Simple click anywhere to toggle fullscreen (can be refined)
+     document.body.addEventListener('click', (e) => {
+          // Avoid triggering on clicks within interactive parts of the weather block if needed
+          if (e.target.closest('.weather-overview')) return;
+          toggleFullScreen();
+     });
+
+
+  </script>
+</body>
+</html>
