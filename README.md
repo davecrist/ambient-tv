@@ -31,6 +31,15 @@ pip install fastapi uvicorn python-multipart
 python server.py
 ```
 
+Or using a virtual environment:
+
+```bash
+python3 -m venv venv
+source venv/bin/activate
+pip install fastapi uvicorn python-multipart
+python server.py
+```
+
 The server starts on port 8080. Open `http://<your-ip>:8080` on your TV or any device on the same network.
 
 ## Project Structure
