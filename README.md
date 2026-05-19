@@ -54,4 +54,4 @@ art/             Art images, managed via the admin interface
 
 ## License
 
-This project is licensed under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). You're free to share and adapt it for non-commercial purposes with attribution.
+This project is licensed under the [Apache License 2.0](LICENSE).
