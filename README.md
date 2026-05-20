@@ -2,6 +2,15 @@
 
 A collection of lightweight, self-hosted web apps that turn any smart TV with a browser into an ambient display. Point your TV at the server and pick a mood.
 
+## Screenshots
+
+| | |
+|---|---|
+| ![TV Welcome Screen](screenshots/TV-Welcome-Screen.jpg) | ![Art Show with Weather Overlay](screenshots/Picture-Time-Weather.jpg) |
+| *Launcher — TV layout* | *Art Show — time, weather & countdown overlay* |
+| ![Mobile Welcome Screen](screenshots/Mobile-Welcome-Screen.jpg) | ![Settings / Manager](screenshots/Settings.jpg) |
+| *Launcher — mobile layout* | *Manager — cities, countdown & overlay settings* |
+
 ## Apps
 
 **Art Show** — Full-screen slideshow of your own images with a translucent overlay showing the current time, date, a countdown timer, and live weather for multiple cities. Images crossfade on a long interval. Tap the clock to skip to the next image, tap the weather to force a refresh.
