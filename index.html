@@ -30,12 +30,16 @@
             margin-bottom: 48px;
         }
 
+        /* Flex layout so cards center when a row is partial.
+           max-width caps the row to two cards, yielding a balanced 2x2
+           with four items, a centered orphan with three, etc. */
         .grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr 1fr;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
             gap: 20px;
             width: 100%;
-            max-width: 720px;
+            max-width: 500px;
         }
 
         .card {
@@ -44,6 +48,9 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
+            /* Half the row minus half the gap = two per row at max-width. */
+            flex: 0 1 calc(50% - 10px);
+            min-width: 200px;
             padding: 40px 24px;
             border-radius: 20px;
             cursor: pointer;
@@ -127,8 +134,8 @@
         .admin-btn .icon { font-size: 18px; }
 
         @media (max-width: 1024px) {
-            .grid { grid-template-columns: 1fr; max-width: 450px; }
-            .card { padding: 32px 20px; }
+            .grid { max-width: 280px; }   /* collapse to one column */
+            .card { flex-basis: 100%; padding: 32px 20px; }
             .card .icon { font-size: 44px; }
             .card .label { font-size: 22px; }
             .admin-row { flex-direction: column; }

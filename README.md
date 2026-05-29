@@ -19,6 +19,8 @@ A collection of lightweight, self-hosted web apps that turn any smart TV with a 
 
 **Rain** — Links out to Rainy Mood for ambient rain sounds.
 
+**Lava Lamp** — A WebGL metaball animation that emulates the classic groovy lamp. Click to cycle palettes (purple / green-yellow / orange); press `+` / `-` to add or remove blobs.
+
 ## Manager
 
 A phone-friendly admin interface at `/manage.html` for controlling everything remotely:
@@ -60,6 +62,7 @@ index.html       Launcher page
 artshow.html     Art slideshow with weather/clock/countdown overlay
 manage.html      Remote admin interface
 fireplace.html   Fullscreen fireplace stream
+lavalamp.html    WebGL lava lamp (metaball shader)
 art/             Art images, managed via the admin interface
 ```
 
